@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 public class CustomerInfo {
     private Long id;
     private String name;
-    private String mobile;
     private Long identityId;
     private String identityName;
     private LocalDateTime createdAt;
@@ -25,14 +24,6 @@ public class CustomerInfo {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getMobile() {
-        return mobile;
-    }
-
-    public void setMobile(String mobile) {
-        this.mobile = mobile;
     }
 
     public Long getIdentityId() {

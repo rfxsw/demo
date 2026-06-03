@@ -1,5 +1,6 @@
 
 DROP TABLE IF EXISTS system_parameter;
+DROP TABLE IF EXISTS customer_mobile;
 DROP TABLE IF EXISTS customer_info;
 DROP TABLE IF EXISTS identity_discount;
 DROP TABLE IF EXISTS call_rate;
@@ -25,15 +26,24 @@ CREATE TABLE identity_discount (
 CREATE TABLE customer_info (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT '客户ID',
     name VARCHAR(64) NOT NULL COMMENT '姓名',
-    mobile VARCHAR(32) NOT NULL COMMENT '手机号',
     identity_id BIGINT NOT NULL COMMENT '身份ID',
     identity_name VARCHAR(64) NOT NULL COMMENT '身份名称',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (id),
-    UNIQUE KEY uk_customer_mobile (mobile),
     KEY idx_customer_identity_id (identity_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客户信息表';
+
+CREATE TABLE customer_mobile (
+    mobile VARCHAR(32) NOT NULL COMMENT '手机号码，不包含地区编码',
+    country_code VARCHAR(32) NOT NULL COMMENT '手机号地区编码，如 +86、+1',
+    customer_id BIGINT NOT NULL COMMENT '客户ID',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (mobile),
+    KEY idx_customer_mobile_customer_id (customer_id),
+    CONSTRAINT fk_customer_mobile_customer_id FOREIGN KEY (customer_id) REFERENCES customer_info (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='客户手机号表';
 
 CREATE TABLE system_parameter (
     param_key VARCHAR(64) NOT NULL COMMENT '参数键',
@@ -55,9 +65,14 @@ INSERT INTO identity_discount (identity_id, identity_name, discount_rate) VALUES
 (1, 'normal', 1.0000),
 (2, 'vip', 0.9000);
 
-INSERT INTO customer_info (name, mobile, identity_id, identity_name) VALUES
-('张三', '13800138000', 1, 'normal'),
-('李四', '13900139000', 2, 'vip');
+INSERT INTO customer_info (name, identity_id, identity_name) VALUES
+('张三', 1, 'normal'),
+('李四', 2, 'vip');
+
+INSERT INTO customer_mobile (mobile, country_code, customer_id) VALUES
+('13800138000', '+86', 1),
+('13700137000', '+86', 1),
+('13900139000', '+86', 2);
 
 INSERT INTO system_parameter (param_key, param_name, param_value, value_type, description) VALUES
 ('night_benefit_start_time', 'Night Benefit Start Time', '23:00', 'time', '夜间低谷福利时间开始'),
