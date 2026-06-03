@@ -60,6 +60,6 @@ INSERT INTO customer_info (name, mobile, identity_id, identity_name) VALUES
 ('李四', '13900139000', 2, 'vip');
 
 INSERT INTO system_parameter (param_key, param_name, param_value, value_type, description) VALUES
-('night_benefit_start_time', '夜间低谷福利开始时间', '23:00', 'time', '夜间低谷福利时间开始'),
-('night_benefit_end_time', '夜间低谷福利结束时间', '05:00', 'time', '夜间低谷福利时间结束，跨天'),
-('night_benefit_fee_reduction', '夜间低谷福利每分钟费用减免', '0.02', 'decimal', '单位：元/分钟');
+('night_benefit_start_time', 'Night Benefit Start Time', '23:00', 'time', '夜间低谷福利时间开始'),
+('night_benefit_end_time', 'Night Benefit End Time', '05:00', 'time', '夜间低谷福利时间结束，跨天'),
+('night_benefit_fee_reduction', 'Night Benefit Fee Reduction', '0.02', 'decimal', '单位：元/分钟');
