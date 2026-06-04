@@ -67,12 +67,16 @@ INSERT INTO identity_discount (identity_id, identity_name, discount_rate) VALUES
 
 INSERT INTO customer_info (name, identity_id, identity_name) VALUES
 ('张三', 1, 'normal'),
-('李四', 2, 'vip');
+('李四', 2, 'vip'),
+('美国被叫用户', 1, 'normal'),
+('其他国家被叫用户', 1, 'normal');
 
 INSERT INTO customer_mobile (mobile, country_code, customer_id) VALUES
 ('13800138000', '+86', 1),
 ('13700137000', '+86', 1),
-('13900139000', '+86', 2);
+('13900139000', '+86', 2),
+('13600136000', '+1', 3),
+('13500135000', '+999', 4);
 
 INSERT INTO system_parameter (param_key, param_name, param_value, value_type, description) VALUES
 ('night_benefit_start_time', 'Night Benefit Start Time', '23:00', 'time', '夜间低谷福利时间开始'),
