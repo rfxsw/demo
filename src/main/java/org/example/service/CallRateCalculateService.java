@@ -136,6 +136,9 @@ public class CallRateCalculateService {
         if (time == null || startTime == null || endTime == null) {
             return false;
         }
+        if (startTime.isAfter(endTime)) {
+            return !time.isBefore(startTime) || !time.isAfter(endTime);
+        }
         return !time.isBefore(startTime) && !time.isAfter(endTime);
     }
 
