@@ -7,7 +7,7 @@ import org.example.entity.CustomerInfo;
 
 @Mapper
 public interface CustomerInfoDao {
-    @Select("SELECT id, name, mobile, identity_id, identity_name, created_at, updated_at " +
+    @Select("SELECT id, name, identity_id, identity_name, created_at, updated_at " +
             "FROM customer_info WHERE id = #{id}")
     CustomerInfo selectById(@Param("id") Long id);
 }
