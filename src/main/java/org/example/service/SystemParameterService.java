@@ -2,6 +2,7 @@ package org.example.service;
 
 import org.example.dao.SystemParameterDao;
 import org.example.entity.SystemParameter;
+import org.example.entity.enums.SystemParameterValueType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,13 +23,13 @@ public class SystemParameterService {
 
     public LocalTime getTimeValue(String paramKey) {
         SystemParameter parameter = getSystemParameter(paramKey);
-        checkValueType(parameter, "time");
+        checkValueType(parameter, SystemParameterValueType.TIME);
         return LocalTime.parse(parameter.getParamValue(), TIME_FORMATTER);
     }
 
     public BigDecimal getDecimalValue(String paramKey) {
         SystemParameter parameter = getSystemParameter(paramKey);
-        checkValueType(parameter, "decimal");
+        checkValueType(parameter, SystemParameterValueType.DECIMAL);
         return new BigDecimal(parameter.getParamValue());
     }
 
@@ -40,8 +41,8 @@ public class SystemParameterService {
         return parameter;
     }
 
-    private void checkValueType(SystemParameter parameter, String expectedType) {
-        if (!expectedType.equals(parameter.getValueType())) {
+    private void checkValueType(SystemParameter parameter, SystemParameterValueType expectedType) {
+        if (!expectedType.getType().equals(parameter.getValueType())) {
             throw new IllegalArgumentException("系统参数类型错误: " + parameter.getParamKey());
         }
     }
