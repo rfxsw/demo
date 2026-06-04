@@ -4,14 +4,12 @@ import org.example.dao.CallRateDao;
 import org.example.dao.CustomerInfoDao;
 import org.example.dao.CustomerMobileDao;
 import org.example.dao.IdentityDiscountDao;
-import org.example.dao.SystemParameterDao;
 import org.example.dto.CallRateCalculateRequest;
 import org.example.dto.CallRateCalculateResponse;
 import org.example.entity.CallRate;
 import org.example.entity.CustomerInfo;
 import org.example.entity.CustomerMobile;
 import org.example.entity.IdentityDiscount;
-import org.example.entity.SystemParameter;
 import org.example.entity.enums.CallRateCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 @Service
@@ -27,7 +24,6 @@ public class CallRateCalculateService {
     private static final String NIGHT_BENEFIT_START_TIME_KEY = "night_benefit_start_time";
     private static final String NIGHT_BENEFIT_END_TIME_KEY = "night_benefit_end_time";
     private static final String NIGHT_BENEFIT_FEE_REDUCTION_KEY = "night_benefit_fee_reduction";
-    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     private static final Pattern MOBILE_PATTERN = Pattern.compile("^1\\d{10}$");
     private static final Pattern COUNTRY_CODE_PATTERN = Pattern.compile("^\\+\\d+$");
 
@@ -35,19 +31,19 @@ public class CallRateCalculateService {
     private final CustomerMobileDao customerMobileDao;
     private final IdentityDiscountDao identityDiscountDao;
     private final CallRateDao callRateDao;
-    private final SystemParameterDao systemParameterDao;
+    private final SystemParameterService systemParameterService;
 
     @Autowired
     public CallRateCalculateService(CustomerInfoDao customerInfoDao,
                                     CustomerMobileDao customerMobileDao,
                                     IdentityDiscountDao identityDiscountDao,
                                     CallRateDao callRateDao,
-                                    SystemParameterDao systemParameterDao) {
+                                    SystemParameterService systemParameterService) {
         this.customerInfoDao = customerInfoDao;
         this.customerMobileDao = customerMobileDao;
         this.identityDiscountDao = identityDiscountDao;
         this.callRateDao = callRateDao;
-        this.systemParameterDao = systemParameterDao;
+        this.systemParameterService = systemParameterService;
     }
 
     public CallRateCalculateResponse calculate(CallRateCalculateRequest request) {
@@ -62,7 +58,8 @@ public class CallRateCalculateService {
 //计算最终费用
         BigDecimal finalRate = callRate.getRatePerMinute().multiply(identityDiscount.getDiscountRate());
         if (isNightBenefitTime(request.getCallStartTime().toLocalTime())) {
-            finalRate = finalRate.subtract(getDecimalParameterValue(NIGHT_BENEFIT_FEE_REDUCTION_KEY)).max(BigDecimal.ZERO);
+            finalRate = finalRate.subtract(systemParameterService.getDecimalValue(NIGHT_BENEFIT_FEE_REDUCTION_KEY))
+                    .max(BigDecimal.ZERO);
         }
 
         CallRateCalculateResponse response = new CallRateCalculateResponse();
@@ -131,8 +128,8 @@ public class CallRateCalculateService {
 
     private boolean isNightBenefitTime(LocalTime callStartTime) {
         return isBetween(callStartTime,
-                getTimeParameterValue(NIGHT_BENEFIT_START_TIME_KEY),
-                getTimeParameterValue(NIGHT_BENEFIT_END_TIME_KEY));
+                systemParameterService.getTimeValue(NIGHT_BENEFIT_START_TIME_KEY),
+                systemParameterService.getTimeValue(NIGHT_BENEFIT_END_TIME_KEY));
     }
 
     private boolean isBetween(LocalTime time, LocalTime startTime, LocalTime endTime) {
@@ -142,29 +139,4 @@ public class CallRateCalculateService {
         return !time.isBefore(startTime) && !time.isAfter(endTime);
     }
 
-    private LocalTime getTimeParameterValue(String paramKey) {
-        SystemParameter parameter = getSystemParameter(paramKey);
-        checkValueType(parameter, "time");
-        return LocalTime.parse(parameter.getParamValue(), TIME_FORMATTER);
-    }
-
-    private BigDecimal getDecimalParameterValue(String paramKey) {
-        SystemParameter parameter = getSystemParameter(paramKey);
-        checkValueType(parameter, "decimal");
-        return new BigDecimal(parameter.getParamValue());
-    }
-
-    private SystemParameter getSystemParameter(String paramKey) {
-        SystemParameter parameter = systemParameterDao.selectByParamKey(paramKey);
-        if (parameter == null) {
-            throw new IllegalArgumentException("系统参数不存在: " + paramKey);
-        }
-        return parameter;
-    }
-
-    private void checkValueType(SystemParameter parameter, String expectedType) {
-        if (!expectedType.equals(parameter.getValueType())) {
-            throw new IllegalArgumentException("系统参数类型错误: " + parameter.getParamKey());
-        }
-    }
 }
